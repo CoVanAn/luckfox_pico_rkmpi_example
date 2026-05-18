@@ -75,12 +75,13 @@ if(${LIBC_TYPE} STREQUAL "uclibc")
                         Threads::Threads
                         rockiva
                         sample_comm
-                        rockit
+                        rockit_full
                         rockchip_mpp
                         rkaiq
                         pthread
                         rtsp
                         rga
+                        drm
                         )
 elseif(${LIBC_TYPE} STREQUAL "glibc")
     target_link_libraries(${PROJECT_NAME}
@@ -88,7 +89,7 @@ elseif(${LIBC_TYPE} STREQUAL "glibc")
                         rknnmrt
                         Threads::Threads
                         sample_comm
-                        rockit
+                        rockit_full
                         rockchip_mpp
                         rkaiq
                         pthread
@@ -100,6 +101,7 @@ elseif(${LIBC_TYPE} STREQUAL "glibc")
                         rt
                         dl
                         rga
+                        drm
                         )
 endif()
 

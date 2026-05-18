@@ -1,2 +1,6 @@
 .vscode
 build
+install/
+lib/uclibc/libcrypto.so*
+lib/uclibc/libssl.so*
+lib/uclibc/libdrm.so*

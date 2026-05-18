@@ -1,11 +1,11 @@
 ![luckfox](https://github.com/LuckfoxTECH/luckfox-pico/assets/144299491/cec5c4a5-22b9-4a9a-abb1-704b11651e88)
-# Luckfox Pico RKMPI example
+# Kịch bản mẫu Luckfox Pico RKMPI
 [English](./README.md)
-+ 本例程基于 RKMPI 和 Opencv-Mobile 实现图像编码推流
-+ 本例程基于 RKNN 实现图像识别推理
-+ 专为 Luckfox Pico 系列开发板提供视频捕获推流的例程
++ Dự án này dựa trên RKMPI và Opencv-Mobile để thực hiện mã hóa và truyền luồng video (RTSP Streaming).
++ Dự án này sử dụng RKNN để thực hiện suy luận nhận diện hình ảnh bằng NPU.
++ Được phát triển dành riêng cho các dòng bo mạch Luckfox Pico phục vụ thu nhận luồng video và tính năng AI Edge Computing trên NPU.
 
-## 实现效果
+## Các tính năng đã triển khai
 ### luckfox_pico_rtsp_opencv   
 <img src="images/luckfox_pico_rtsp_opencv.jpg" alt="luckfox_pico_rtsp_opencv" width="300">
 
@@ -18,72 +18,96 @@
 ### luckfox_pico_rtsp_retinaface_osd 
 <img src="images/luckfox_pico_rtsp_retinaface_osd.jpg" alt="luckfox_pico_rtsp_retinaface_osd" width="300">
 
+### luckfox_pico_rtsp_retinaface_imou (Dự án mới tích hợp)
++ **Tính năng**: Dự án này không yêu cầu camera MIPI vật lý, hệ thống tự động kết nối và kéo trực tiếp luồng video RTSP H.264 từ camera IP IMOU (hoặc các camera IP hỗ trợ RTSP) qua mạng TCP. Sử dụng bộ giải mã phần cứng **VDEC (Video Decoder)** của chip RV1106 để giải mã hình ảnh siêu tốc, sau đó đưa vào **NPU (RetinaFace 640x640)** để chạy suy luận nhận diện khuôn mặt thời gian thực đạt tốc độ ấn tượng **23-25 FPS**.
++ **Nghiệp vụ**: Khi phát hiện có người trước camera, hệ thống gửi lệnh `WAKE` kích hoạt bật sáng màn hình. Khi không thấy ai trước camera liên tục trong 5 giây, hệ thống gửi lệnh `SLEEP` để tắt màn hình, giúp tiết kiệm điện năng và bảo vệ phần cứng.
+
 ### luckfox_pico_rtsp_yolov5        
 <img src="images/luckfox_pico_rtsp_yolov5.jpg" alt="luckfox_pico_rtsp_yolov5" width="300">
 
-## 平台支持
- DEMO                           | CPU | Libc
-------------------------------- | --- | ----
-luckfox_pico_rtsp_opencv        | RV1103(需修改分辨率)、RV1106 | buildroot | uclibc / glibc
-luckfox_pico_rtsp_opencv_capture| RV1103、RV1106 | buildroot | uclibc / glibc 
-luckfox_pico_rtsp_retinaface    | RV1103、RV1106 | buildroot | uclibc / glibc
-luckfox_pico_rtsp_retinaface_osd| RV1103、RV1106 | buildroot | uclibc / glibc
-luckfox_pico_rtsp_yolov5        | RV1106         | buildroot | uclibc / glibc
+## Hỗ trợ nền tảng
+ DỰ ÁN MẪU                     | Vi xử lý | Hệ điều hành | Trình biên dịch C (Libc)
+ ------------------------------- | --- | ---- | ----
+ luckfox_pico_rtsp_opencv        | RV1103(cần chỉnh độ phân giải), RV1106 | buildroot | uclibc / glibc
+ luckfox_pico_rtsp_opencv_capture| RV1103, RV1106 | buildroot | uclibc / glibc 
+ luckfox_pico_rtsp_retinaface    | RV1103, RV1106 | buildroot | uclibc / glibc
+ luckfox_pico_rtsp_retinaface_osd| RV1103, RV1106 | buildroot | uclibc / glibc
+ luckfox_pico_rtsp_retinaface_imou| RV1106 | buildroot | uclibc / glibc
+ luckfox_pico_rtsp_yolov5        | RV1106         | buildroot | uclibc / glibc
 
 + **RV1103**：`Luckfox Pico` `Luckfox Pico Mini A` `Luckfpx Pico Miini B` `Luckfox Pico Plus`
 + **RV1106**：`Luckfox Pico Pro` `Luckfox Pico Max` `Luckfox Pico Ultra` `Luckfox Pico Ultra W` `Luckfox Pico Pi` `Luckfox Pico Pi W`
 
-## 编译
-+ 设置环境变量
+## Hướng dẫn Biên dịch
+
+Biên dịch được thực hiện trên máy tính phát triển (Ubuntu/Linux):
+
++ Thiết lập biến môi trường (Environment Variables)
+    ```bash
+    # Biên dịch với uclibc (Khuyên dùng cho Luckfox Pico)
+    export LUCKFOX_SDK_PATH=<Đường dẫn tuyệt đối tới SDK luckfox-pico>
+    # Ví dụ: export LUCKFOX_SDK_PATH=/media/covanan/data/Wokr/KisGroup/Develop/luckfox-pico
+    
+    # Biên dịch với glibc
+    export GLIBC_COMPILER=<Đường dẫn tuyệt đối tới gcc bin>/arm-linux-gnueabihf-
     ```
-    # uclibc
-    export LUCKFOX_SDK_PATH=< luckfox-pico Sdk 地址>
-    # glibc
-    export GLIBC_COMPILER=<gcc bin path>/arm-linux-gnueabihf-
-    ```
-    **注意**：使用绝对地址。
-+ 获取仓库源码并设置自动编译脚本执行权限
-    ```
+    **Lưu ý**: Hãy chắc chắn sử dụng đường dẫn tuyệt đối.
++ Phân quyền thực thi cho kịch bản build tự động và khởi chạy:
+    ```bash
     chmod a+x ./build.sh
     ./build.sh
     ```
-+ 执行 `./build.sh` 后选择 libc 类型
-    ```
++ Sau khi chạy `./build.sh`, tiến hành chọn kiểu Libc của hệ thống:
+    ```text
     1) uclibc
     2) glibc
-    Enter your choice [1-2]:
+    Enter your choice [1-2]: 1
     ```
-+ 选择编译的例程
-    ```
++ Tiếp tục chọn dự án bạn muốn biên dịch:
+    ```text
     1) luckfox_pico_rtsp_opencv
     2) luckfox_pico_rtsp_opencv_capture
     3) luckfox_pico_rtsp_retinaface
     4) luckfox_pico_rtsp_retinaface_osd
-    5) luckfox_pico_rtsp_yolov5
-    Enter your choice [1-5]:
+    5) luckfox_pico_rtsp_retinaface_imou
+    6) luckfox_pico_rtsp_yolov5
+    Enter your choice [1-6]: 5
     ```
 
-## 运行
-+ 编译完成后会在 install 文件夹下生成对应的部署文件夹
-    ```
+## Hướng dẫn Vận hành & Triển khai
++ Biên dịch thành công sẽ tạo ra các thư mục cài đặt tương ứng nằm trong đường dẫn `install/uclibc/` hoặc `install/glibc/`:
+    ```text
     luckfox_pico_rtsp_opencv_demo  
     luckfox_pico_rtsp_opencv_capture_demo  
     luckfox_pico_rtsp_retinaface_demo
     luckfox_pico_rtsp_retinaface_osd_demo
+    luckfox_pico_rtsp_retinaface_imou_demo   # Thư mục sản phẩm của dự án IMOU
     luckfox_pico_rtsp_yolov5_demo 
     ```
-+ 将生成的部署文件夹完整上传到 Luckfox Pico 上 (可使用adb ssh等方式) ，板端进入文件夹运行
-    ```
-    # 在 Luckfox Pico 板端运行，<Demo Target> 是部署文件夹中的可执行程序
-    chmod a+x <Demo Target>
-    ./<Demo Target>
-    ```
-+ 使用 VLC 打开网络串流 `rtsp://172.32.0.93/live/0`（按实际情况修改 IP 地址拉取图像）
++ Sao chép toàn bộ thư mục demo mong muốn lên `/root/` của bo mạch Luckfox Pico thông qua kết nối mạng (Sử dụng lệnh `scp` hoặc các phần mềm như Terminus/MobaXterm).
 
-## 注意
-+ 在运行demo前请执行 `RkLunch-stop.sh` 关闭 Luckofox Pico 开机默认开启的后台程序 `rkicp` ,解除对摄像头的占用。
-+ RV1103 的系统资源较少，无法正常运行时请降低视频捕获的分辨率。
-+ 由于 Rockit 库的更新，VPSS 组件无法继续单独取出数据帧，图像颜色格式的转换使用 Opencv-mobile 来替换。
+### Chạy các Demo cổ điển (Giải mã OpenCV / Yolov5 / RetinaFace MIPI Camera)
++ Truy cập SSH vào bo mạch Luckfox Pico, truy cập thư mục và chạy file thực thi:
+    ```bash
+    # Thực hiện trên bo mạch Luckfox Pico
+    chmod a+x <Tên_File_Chạy>
+    ./<Tên_File_Chạy>
+    ```
++ Mở phần mềm VLC trên máy tính, chọn "Open Network Stream" và nhập địa chỉ mạng: `rtsp://172.32.0.93/live/0` (Thay đổi địa chỉ IP khớp với IP của bo mạch để xem luồng camera).
 
-## 详细
-[RKMPI实例使用指南](https://wiki.luckfox.com/zh/Luckfox-Pico/Luckfox-Pico-RV1106/Luckfox-Pico-Ultra-W/RKMPI-example)
+### Chạy Demo điều khiển màn hình thông minh IMOU (luckfox_pico_rtsp_retinaface_imou)
++ Truy cập thư mục cài đặt trên bo mạch Luckfox và thực thi kèm tham số đường dẫn RTSP của camera IMOU (Đã bao gồm tài khoản/mật khẩu):
+    ```bash
+    cd /root/luckfox_pico_rtsp_retinaface_imou_demo
+    chmod +x luckfox_pico_rtsp_retinaface_imou
+    ./luckfox_pico_rtsp_retinaface_imou "rtsp://admin:L2769F81@10.15.128.6:554/cam/realmonitor?channel=1&subtype=1"
+    ```
+
+## Các lưu ý quan trọng
++ **Giới hạn bộ nhớ CMA**: Do chương trình `luckfox_pico_rtsp_retinaface_imou` hoạt động đồng thời cả bộ giải mã cứng VDEC và suy luận mạng NPU nên bộ nhớ CMA mặc định của hệ thống (1MB) sẽ lập tức bị tràn. Trước khi chạy, bạn **bắt buộc** phải nâng phân vùng CMA lên **16MB** bằng cách chạy công cụ tự động `patch_cma.py` và khởi động lại bo mạch.
++ **Tránh xung đột Camera**: Với các demo cổ điển sử dụng camera vật lý MIPI gắn trên bo mạch, bạn cần chạy lệnh `RkLunch-stop.sh` trước khi chạy demo để dừng tiến trình hệ thống `rkicp` chiếm giữ camera. *(Lưu ý: Đối với dự án RTSP IMOU, bạn không cần chạy lệnh này vì hệ thống chỉ lấy video qua mạng internet, hoàn toàn không chiếm giữ cổng camera vật lý)*.
++ Bo mạch RV1103 có tài nguyên bộ nhớ rất nhỏ, nếu chương trình hoạt động không ổn định hãy chủ động hạ độ phân giải ghi hình của camera.
++ Do các phiên bản mới của thư viện Rockit không hỗ trợ xuất trực tiếp khung dữ liệu từ bộ phận VPSS nữa, việc chuyển đổi định dạng và hệ màu của ảnh sẽ được xử lý thay thế bằng OpenCV-mobile để đảm bảo tính tối ưu.
+
+## Tài liệu tham khảo chi tiết
+[Hướng dẫn sử dụng thư viện mẫu RKMPI chính thức](https://wiki.luckfox.com/zh/Luckfox-Pico/Luckfox-Pico-RV1106/Luckfox-Pico-Ultra-W/RKMPI-example)
